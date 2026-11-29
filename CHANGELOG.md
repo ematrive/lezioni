@@ -1,5 +1,9 @@
 # Novità
 
+## 1.5.2
+
+- **Chiusura sul Mac**: chiudere l'app (Cmd+Q) dopo una trascrizione non fa più comparire l'avviso «Lezioni si è chiusa inaspettatamente».
+
 ## 1.5.1
 
 - **Immagini nel PDF**: le immagini della sintesi si adattano alla larghezza del foglio invece di uscire a destra, con la didascalia centrata sotto; quelle molto alte restano in una pagina.

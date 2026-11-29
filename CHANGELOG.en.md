@@ -1,5 +1,9 @@
 # What's new
 
+## 1.5.2
+
+- **Quitting on a Mac**: quitting the app (Cmd+Q) after a transcription no longer shows the «Lezioni quit unexpectedly» warning.
+
 ## 1.5.1
 
 - **Images in the PDF**: summary images fit the width of the page instead of running off the right edge, with the caption centred below; very tall ones stay on one page.
