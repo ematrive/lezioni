@@ -202,6 +202,19 @@ impl Loader {
         Ok(w)
     }
 
+    /// At exit: frees the model so that whisper.cpp's GPU memory is released before the static
+    /// destructors run (on macOS ggml-metal aborts at exit if its buffers are still alive, and
+    /// the user sees a crash report). `false` if the model is still in use by a transcription.
+    pub fn unload(&self) -> bool {
+        let Ok(mut g) = self.loaded.try_lock() else {
+            return false;
+        };
+        match g.take().map(Arc::try_unwrap) {
+            None | Some(Ok(_)) => true,
+            Some(Err(_)) => false,
+        }
+    }
+
     pub fn delete(&self) -> Result<()> {
         let mut g = self.loaded.try_lock().map_err(|_| anyhow!(crate::tr!("il modello di trascrizione è in uso: riprova al termine dell'elaborazione", "the transcription model is in use: try again when processing is over")))?;
         *g = None;
@@ -395,6 +408,12 @@ pub fn paragraphs(segs: &[Segment], offset: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unload_without_model() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(Loader::new(dir.path().into()).unload());
+    }
 
     fn seg(start: f64, end: f64, text: &str) -> Segment {
         Segment { start, end, text: text.into() }

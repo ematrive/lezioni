@@ -2498,6 +2498,7 @@ dependencies = [
  "hound",
  "kamadak-exif",
  "keyring",
+ "libc",
  "log",
  "regex",
  "reqwest",

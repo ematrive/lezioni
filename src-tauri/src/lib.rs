@@ -166,6 +166,18 @@ pub fn run() {
                     let _ = app.emit("packages-opened", ());
                 }
             }
+            if let tauri::RunEvent::Exit = &event {
+                // A Whisper model still loaded at exit makes ggml-metal abort in its static
+                // destructor (macOS reports a crash): free it first.
+                if !app.state::<AppState>().whisper.unload() {
+                    log::warn!("modello di trascrizione ancora in uso alla chiusura");
+                    // Skip the static destructors: the archive files are already written.
+                    #[cfg(target_os = "macos")]
+                    unsafe {
+                        libc::_exit(0)
+                    };
+                }
+            }
             let _ = (app, event);
         });
 }
